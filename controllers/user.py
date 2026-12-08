@@ -1,7 +1,6 @@
 from collections.abc import Sequence
-from operator import or_
 
-from sqlalchemy import Select, distinct, func, select, text
+from sqlalchemy import Select, and_, distinct, exists, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -80,6 +79,21 @@ class UserController(CRUD):
     async def get_players_to_review(
         cls, user_id: int, session: AsyncSession, limit: int, page: int = 0
     ) -> tuple[Sequence[tuple[User, Game]], int]:
+        existing_review = exists(
+            select(Review.id).where(
+                Review.from_user_id == user_id,
+                Review.to_user_id == User.id,
+                Review.receiver_type == ReviewReceiverTypeEnum.player.value,
+            )
+        )
+        comment_without_rating = exists(
+            select(Review.id).where(
+                Review.from_user_id == user_id,
+                Review.to_user_id == User.id,
+                Review.receiver_type == ReviewReceiverTypeEnum.player.value,
+                Review.value.is_(None),
+            )
+        )
         query = (
             select(User, Game)
             .join(ReviewMember, User.id == ReviewMember.user_id)
@@ -95,11 +109,9 @@ class UserController(CRUD):
                     ),
                 ),
                 User.id != user_id,
-                User.id.not_in(
-                    select(Review.to_user_id).where(
-                        Review.from_user_id == user_id,
-                        Review.receiver_type == ReviewReceiverTypeEnum.player.value,
-                    )
+                or_(
+                    ~existing_review,
+                    and_(Game.done.is_(True), comment_without_rating),
                 ),
             )
         )
