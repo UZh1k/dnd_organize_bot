@@ -1,3 +1,4 @@
+import sentry_sdk
 from telebot.async_telebot import AsyncTeleBot
 from telebot.asyncio_handler_backends import BaseMiddleware
 from telebot.types import Update, Message
@@ -17,6 +18,11 @@ class ExceptionMiddleware(BaseMiddleware):
 
     async def post_process(self, update: Update | Message, data: dict, exception):
         if exception:
+            sentry_sdk.capture_exception(exception)
+            sentry_sdk.logger.error(
+                "Telegram handler failed",
+                attributes={"exception.type": type(exception).__name__},
+            )
             error_log = f"{exception} {type(exception).__name__} {update}"
             for chunk in get_chunks(error_log, 4000):
                 await self.bot.send_message(EXCEPTION_CHAT_ID, chunk)

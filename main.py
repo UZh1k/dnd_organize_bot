@@ -37,6 +37,9 @@ from middlewares.session import SessionMiddleware
 from middlewares.user import UserMiddleware
 from models.user import User
 from utils.message_helpers import send_message_with_link_button, get_channel_link
+from utils.sentry import configure_sentry
+
+configure_sentry()
 
 state_storage = (
     StateRedisStorage(host=REDIS_HOST, port=REDIS_PORT, password=REDIS_PASS)

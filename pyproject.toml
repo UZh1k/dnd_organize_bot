@@ -15,6 +15,7 @@ dependencies = [
     "psycopg2-binary==2.9.10",
     "uvicorn==0.32.1",
     "redis==5.2.1",
+    "sentry-sdk==3.0.2",
 
     # --- Transitive deps, held at their pre-Poetry versions ---
     # This migration is a tooling swap only and must not change any installed

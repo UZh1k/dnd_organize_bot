@@ -39,6 +39,7 @@ env:
     REDIS_PASS: ""
     WEBHOOK_URL_BASE: "https://dnd-hub.ru"
   secret:
+    - SENTRY_DSN
     - DB_URL
     - BOT_USERNAME
     - BOT_TOKEN
