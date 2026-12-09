@@ -9,7 +9,6 @@ from utils.handlers.base_message_handler import BaseMessageHandler
 
 
 class NotificationCustomFilterHandler(BaseMessageHandler):
-
     def register_handler(self):
         self.bot.register_message_handler(
             self.handle_text,

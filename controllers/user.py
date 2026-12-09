@@ -1,12 +1,11 @@
-from typing import Sequence
+from collections.abc import Sequence
 
-from sqlalchemy import and_, exists, or_, select, Select, distinct, func, text
+from sqlalchemy import Select, and_, distinct, exists, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from controllers.crud import CRUD
-from models import Game, GameMember, ReviewMember
-from models import Review, ReviewReceiverTypeEnum
+from models import Game, GameMember, Review, ReviewMember, ReviewReceiverTypeEnum
 from models.user import User
 
 

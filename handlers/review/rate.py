@@ -2,14 +2,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from telebot.states.asyncio import StateContext
 from telebot.types import CallbackQuery
 
+from controllers.game import GameController
 from handlers.review.settings import (
+    RATE_STAGE,
     REVIEW_CALLBACK_PREFIX,
     ReviewMenuChoices,
-    RATE_STAGE,
     ReviewStates,
 )
-from controllers.game import GameController
-from models import User, ReviewReceiverTypeEnum
+from models import ReviewReceiverTypeEnum, User
 from utils.handlers.base_callback_handler import BaseCallbackHandler
 from utils.message_helpers import create_markup
 
@@ -54,9 +54,7 @@ class ReviewRateHandler(BaseCallbackHandler):
             return
 
         next_state = (
-            ReviewStates.review
-            if game.done is True
-            else ReviewStates.write_comment
+            ReviewStates.review if game.done is True else ReviewStates.write_comment
         )
         await state.delete()
         await state.set(next_state)
